@@ -28,8 +28,6 @@ export class DiscountService {
         }
 
         // 3. Prevent negative total or discount > total ?
-        // Requirement says: "Calculate to total not negative"
-        // Usually means final price >= 0. Discount cap at total.
         if (discountAmount.gt(orderTotal)) {
             discountAmount = orderTotal;
         }

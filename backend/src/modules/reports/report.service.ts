@@ -44,17 +44,7 @@ export class ReportService {
     }
 
     static async getPopularItems(startDate?: Date, endDate?: Date, limit: number = 5) {
-        // This is complex in Prisma without raw query or grouping on relations.
-        // We want to group OrderItem by productName.
-        // We only want items from COMPLETED orders.
-
-        // Approach 1: GroupBy on OrderItem (but we need to filter by Order.status)
-        // Prisma doesn't support deep filtering in groupBy easily.
-        // Let's use clean separate queries or raw query for performance. 
-        // For MVP/Intern assignment, correct logic is key.
-
-        // Let's try finding all completed order IDs first (might be heavy if many orders, but okay for MVP)
-        // Or better: use raw query for "Analytical" queries.
+        // This is complex in Prisma without raw query or grouping on relations. We want to group OrderItem by productName. We only want items from COMPLETED orders.
 
         const orders = await prisma.order.findMany({
             where: {
@@ -78,10 +68,7 @@ export class ReportService {
             },
             _sum: {
                 quantity: true,
-                price: true // This is unit price, not total. 
-                // Ideally OrderItem should have 'total' field or we calculate.
-                // Wait, Schema: OrderItem has `price` (unit price). 
-                // We can't sum unit prices to get revenue.
+                price: true
             },
             orderBy: {
                 _sum: {
@@ -91,6 +78,7 @@ export class ReportService {
             take: limit
         });
 
+        // AI Generated Code -->
         // To get total revenue per item, we might need a different approach 
         // because groupBy _sum works on fields.
         // If we want revenue, we need sum(quantity * price).
@@ -112,9 +100,6 @@ export class ReportService {
           ORDER BY "totalQuantity" DESC
           LIMIT X
         */
-
-        // Note: Table names in Prisma default to Model name usually, but check map.
-        // Prisma naming: "Order", "OrderItem"
 
         const result = await prisma.$queryRaw`
         SELECT 
@@ -171,8 +156,6 @@ export class ReportService {
     }
 
     static async getDailyRevenue(startDate?: Date, endDate?: Date) {
-        // Revenue grouped by day - required by assignment
-        // Using raw SQL for date truncation and grouping
         const result = await prisma.$queryRaw`
             SELECT 
                 DATE(o."createdAt") as "date",

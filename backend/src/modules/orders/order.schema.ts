@@ -5,7 +5,7 @@ export const createOrderSchema = z.object({
     items: z.array(z.object({
         productName: z.string().min(1, 'Product name is required'),
         quantity: z.number().int().positive('Quantity must be a positive integer'),
-        price: z.number().positive('Price must be positive') // Changed from unitPrice to match frontend
+        price: z.number().positive('Price must be positive')
     })).min(1, 'Order must have at least one item'),
     discountCode: z.string().optional()
 });
